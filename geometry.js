@@ -19,8 +19,8 @@ const isColliding = function (rec1, rec2) {
   return overlapX && overlapY;
 };
 
-const restingY = function (groundY, groundThickness, height) {
+const calculateRestingY = function (groundY, groundThickness, height) {
   return groundY - height - groundThickness / 2;
 };
 
-module.exports = { isColliding, restingY };
+module.exports = { isColliding, calculateRestingY };

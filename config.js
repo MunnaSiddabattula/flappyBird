@@ -4,7 +4,10 @@ module.exports = {
   FPS: 60,
   GRAVITY: 1200,
   FLAP: 400,
-  SPACING: 350,
+  PIPE_SPACING: 350,
   PIPE_SPEED: 180,
+  PIPE_START_X: 600,
   BIRD_SIZE: 32,
+  BIRD_START_X: 100,
+  BIRD_START_Y: 100,
 };
