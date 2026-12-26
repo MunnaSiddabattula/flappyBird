@@ -47,11 +47,10 @@ const createPipes = function (groundY) {
   };
 
   const isHitting = function (birdBounds) {
-    // for (let slot = 0; slot < config.PIPE_COUNT; slot++) {
-    //   if (isHittingPipe(pipes[slot], birdBounds)) {
-    //     return true;
-    //   }
-      return pipes.some(isHitting(birdBounds))
+    for (let slot = 0; slot < config.PIPE_COUNT; slot++) {
+      if (isHittingPipe(pipes[slot], birdBounds)) {
+        return true;
+      }
     }
 
     return false;
