@@ -1,0 +1,10 @@
+module.exports = {
+  WIDTH: 1024,
+  HEIGHT: 512,
+  FPS: 60,
+  GRAVITY: 1200,
+  FLAP: 400,
+  SPACING: 350,
+  PIPE_SPEED: 180,
+  BIRD_SIZE: 32,
+};
