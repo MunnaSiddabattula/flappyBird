@@ -1,62 +1,62 @@
-const config = require("./config");
-const createPipe = require("./pipe");
-const geometry = require("./geometry");
+const r = require("raylib");
 
-const isHittingPipe = function (pipe, birdBounds) {
-  return (
-    geometry.isColliding(birdBounds, pipe.getTopBounds()) ||
-    geometry.isColliding(birdBounds, pipe.getBottomBounds())
-  );
+const GAP = 110;
+const MIN_GAP_Y = 20;
+const PIPE_WIDTH = 48;
+
+const getRandomInteger = function (from, to) {
+  return Math.floor(Math.random() * (to - from) + from);
 };
 
-const createPipes = function (groundY) {
-  const pipes = {};
+const createPipe = function (x, groundY, speed) {
+  const topPipe = { x: 0, y: 0, width: PIPE_WIDTH, height: 0 };
+  const bottomPipe = { x: 0, y: 0, width: PIPE_WIDTH, height: 0 };
 
-  const eachSlot = function (action) {
-    for (let slot = 0; slot < config.PIPE_COUNT; slot++) {
-      action(slot);
+  const positionPipe = function (newX) {
+    const gapY = getRandomInteger(MIN_GAP_Y, groundY - GAP - MIN_GAP_Y);
+
+    topPipe.x = newX;
+    topPipe.height = gapY;
+    bottomPipe.x = newX;
+    bottomPipe.y = gapY + GAP;
+    bottomPipe.height = groundY - gapY - GAP;
+  };
+
+  const update = function (dt, lastX, spacing) {
+    topPipe.x -= speed * dt;
+    bottomPipe.x = topPipe.x;
+
+    if (topPipe.x + PIPE_WIDTH < 0) {
+      positionPipe(lastX + spacing);
     }
-  };
-
-  const getPreviousSlot = function (slot) {
-    return (slot + config.PIPE_COUNT - 1) % config.PIPE_COUNT;
-  };
-
-  const reset = function () {
-    eachSlot(function (slot) {
-      pipes[slot] = createPipe(
-        config.PIPE_START_X + slot * config.PIPE_SPACING,
-        groundY,
-        config.PIPE_SPEED,
-      );
-    });
-  };
-
-  const update = function (dt) {
-    eachSlot(function (slot) {
-      const previous = pipes[getPreviousSlot(slot)];
-
-      pipes[slot].update(dt, previous.getX(), config.PIPE_SPACING);
-    });
   };
 
   const draw = function () {
-    eachSlot(function (slot) {
-      pipes[slot].draw();
-    });
+    r.DrawRectangleRec(topPipe, r.DARKGREEN);
+    r.DrawRectangleRec(bottomPipe, r.DARKGREEN);
   };
 
-  const isHitting = function (birdBounds) {
-    for (let slot = 0; slot < config.PIPE_COUNT; slot++) {
-      if (isHittingPipe(pipes[slot], birdBounds)) {
-        return true;
-      }
-    }
-
-    return false;
+  const getX = function () {
+    return topPipe.x;
   };
 
-  return { reset, update, draw, isHitting };
+  const getTopBounds = function () {
+    return { ...topPipe };
+  };
+
+  const getBottomBounds = function () {
+    return { ...bottomPipe };
+  };
+
+  positionPipe(x);
+
+  return {
+    getX,
+    getTopBounds,
+    getBottomBounds,
+    update,
+    draw,
+  };
 };
 
-module.exports = createPipes;
+module.exports = createPipe;
