@@ -5,42 +5,44 @@ const createGround = require("./ground");
 const createPipe = require("./pipe");
 const geometry = require("./geometry");
 
-const BIRD_START_X = 100;
-const BIRD_START_Y = 100;
-const PIPE_START_X = 600;
-
 const createGame = function () {
   const ground = createGround(config.WIDTH);
-  const floorY = geometry.restingY(
+  const floorY = geometry.calculateRestingY(
     ground.y,
     ground.thickness,
     config.BIRD_SIZE,
   );
 
   let bird;
-  let pipeA;
-  let pipeB;
+  let firstPipe;
+  let secondPipe;
   let isGameOver = false;
 
-  const reset = function () {
-    bird = createBird(BIRD_START_X, BIRD_START_Y);
-    pipeA = createPipe(PIPE_START_X, ground.y, config.PIPE_SPEED);
-    pipeB = createPipe(
-      PIPE_START_X + config.SPACING,
+  const createPipeAt = function (slot) {
+    return createPipe(
+      config.PIPE_START_X + slot * config.PIPE_SPACING,
       ground.y,
       config.PIPE_SPEED,
     );
+  };
+
+  const reset = function () {
+    bird = createBird(config.BIRD_START_X, config.BIRD_START_Y);
+    firstPipe = createPipeAt(0);
+    secondPipe = createPipeAt(1);
     isGameOver = false;
   };
 
-  const hitPipe = function (pipe) {
+  const hasCollidedWithPipe = function (pipe) {
+    const birdBounds = bird.getBounds();
+
     return (
-      geometry.isColliding(bird.dimensions, pipe.top) ||
-      geometry.isColliding(bird.dimensions, pipe.bottom)
+      geometry.isColliding(birdBounds, pipe.getTopBounds()) ||
+      geometry.isColliding(birdBounds, pipe.getBottomBounds())
     );
   };
 
-  const restartOnSpace = function () {
+  const handleGameRestart = function () {
     if (r.IsKeyPressed(r.KEY_SPACE)) {
       reset();
     }
@@ -48,7 +50,7 @@ const createGame = function () {
 
   const update = function (dt) {
     if (isGameOver) {
-      restartOnSpace();
+      handleGameRestart();
       return;
     }
 
@@ -57,10 +59,13 @@ const createGame = function () {
     }
 
     bird.update(config.GRAVITY, dt, floorY);
-    pipeA.update(dt, pipeB.getX(), config.SPACING);
-    pipeB.update(dt, pipeA.getX(), config.SPACING);
+    firstPipe.update(dt, secondPipe.getX(), config.PIPE_SPACING);
+    secondPipe.update(dt, firstPipe.getX(), config.PIPE_SPACING);
 
-    isGameOver = bird.isOnGround(floorY) || hitPipe(pipeA) || hitPipe(pipeB);
+    isGameOver =
+      bird.hasReachedGround(floorY) ||
+      hasCollidedWithPipe(firstPipe) ||
+      hasCollidedWithPipe(secondPipe);
   };
 
   const drawGameOver = function () {
@@ -85,8 +90,8 @@ const createGame = function () {
     );
 
     ground.draw();
-    pipeA.draw();
-    pipeB.draw();
+    firstPipe.draw();
+    secondPipe.draw();
     bird.draw();
     drawGameOver();
 
