@@ -18,14 +18,16 @@ const createBird = function (x, y) {
     verticalVelocity = -strength;
   };
 
+  const move = function (gravity, dt) {
+    verticalVelocity += gravity * dt;
+    bounds.y += verticalVelocity * dt;
+  };
+
   const hasReachedGround = function (floorY) {
     return bounds.y >= floorY;
   };
 
-  const update = function (gravity, dt, floorY) {
-    verticalVelocity += gravity * dt;
-    bounds.y += verticalVelocity * dt;
-
+  const keepInBounds = function (floorY) {
     if (bounds.y < 0) {
       bounds.y = 0;
       verticalVelocity = 0;
@@ -41,7 +43,14 @@ const createBird = function (x, y) {
     r.DrawRectangleRec(bounds, r.YELLOW);
   };
 
-  return { getBounds, jump, hasReachedGround, update, draw };
+  return {
+    getBounds,
+    jump,
+    move,
+    hasReachedGround,
+    keepInBounds,
+    draw,
+  };
 };
 
 module.exports = createBird;

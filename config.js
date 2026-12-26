@@ -4,6 +4,7 @@ module.exports = {
   FPS: 60,
   GRAVITY: 1200,
   FLAP: 400,
+  PIPE_COUNT: 2,
   PIPE_SPACING: 350,
   PIPE_SPEED: 180,
   PIPE_START_X: 600,

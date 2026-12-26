@@ -2,7 +2,7 @@ const r = require("raylib");
 const config = require("./config");
 const createBird = require("./bird");
 const createGround = require("./ground");
-const createPipe = require("./pipe");
+const createPipes = require("./pipes");
 const geometry = require("./geometry");
 
 const createGame = function () {
@@ -12,34 +12,15 @@ const createGame = function () {
     ground.thickness,
     config.BIRD_SIZE,
   );
+  const pipes = createPipes(ground.y);
 
   let bird;
-  let firstPipe;
-  let secondPipe;
   let isGameOver = false;
-
-  const createPipeAt = function (slot) {
-    return createPipe(
-      config.PIPE_START_X + slot * config.PIPE_SPACING,
-      ground.y,
-      config.PIPE_SPEED,
-    );
-  };
 
   const reset = function () {
     bird = createBird(config.BIRD_START_X, config.BIRD_START_Y);
-    firstPipe = createPipeAt(0);
-    secondPipe = createPipeAt(1);
+    pipes.reset();
     isGameOver = false;
-  };
-
-  const hasCollidedWithPipe = function (pipe) {
-    const birdBounds = bird.getBounds();
-
-    return (
-      geometry.isColliding(birdBounds, pipe.getTopBounds()) ||
-      geometry.isColliding(birdBounds, pipe.getBottomBounds())
-    );
   };
 
   const handleGameRestart = function () {
@@ -58,14 +39,12 @@ const createGame = function () {
       bird.jump(config.FLAP);
     }
 
-    bird.update(config.GRAVITY, dt, floorY);
-    firstPipe.update(dt, secondPipe.getX(), config.PIPE_SPACING);
-    secondPipe.update(dt, firstPipe.getX(), config.PIPE_SPACING);
+    bird.move(config.GRAVITY, dt);
+    bird.keepInBounds(floorY);
+    pipes.update(dt);
 
     isGameOver =
-      bird.hasReachedGround(floorY) ||
-      hasCollidedWithPipe(firstPipe) ||
-      hasCollidedWithPipe(secondPipe);
+      bird.hasReachedGround(floorY) || pipes.isHitting(bird.getBounds());
   };
 
   const drawGameOver = function () {
@@ -90,8 +69,7 @@ const createGame = function () {
     );
 
     ground.draw();
-    firstPipe.draw();
-    secondPipe.draw();
+    pipes.draw();
     bird.draw();
     drawGameOver();
 
